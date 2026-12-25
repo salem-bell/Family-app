@@ -51,6 +51,7 @@ html[data-nl].large.large,html[data-nl].large.large body{--fs:19px}
 .nl-seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;display:grid;place-items:center;text-align:center;border:2px solid var(--ink);border-radius:6px;font-weight:600}
 .nl-seg button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--ongo)}
 .nl-cnt{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500}
+.nl-hello{display:flex;align-items:center;gap:14px} & .nl-hello .logomark{flex:none;width:72px!important;height:72px!important;margin:0!important;background:var(--ink)}
 .nl-back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0 2px -6px;padding-right:12px;font-weight:600}
 .nl-search{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:54px;box-sizing:border-box;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
 .nl-search svg{flex:none}
@@ -186,6 +187,7 @@ button.nl-up{cursor:pointer}
 html[data-nl][data-nl] body.inchat main{padding:0}
 @media (max-width:999px){html[data-nl][data-nl] body.inchat .convo{height:100vh;height:100dvh;border:0;border-radius:0;max-width:none}}
 @media (min-width:1000px){
+  .nl-panel.hello{display:none}
   & header{background:var(--bg);border-bottom:1px solid var(--line);padding:12px 24px}
   & .brand{font:600 1.25em/1.2 var(--head);color:var(--ink)} & .tagline{font:400 .9em/1.2 var(--body);color:var(--muted);opacity:1} & .logo{height:44px}
   & .me,& .me button{color:var(--ink)}

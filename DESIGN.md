@@ -1,7 +1,7 @@
 # Design rules: the new look (Dec 2026)
 
 Read this before changing any screen. It follows the Peregrine Team app's redesign, in the family's own colors.
-It's off unless a phone turns it on: My view › New look (organizers see the switch), or open the app with `?look=new` (`?look=old` goes back).
+Everyone has it since Dec 26, 2026. A phone can go back to the earlier design in My view › Design, or with `?look=old` (`?look=new` returns).
 
 ## Where it lives
 - `look.js`: the screens. `NL()` says whether it's on. Day Line `nlDay`, Family Table `nlFamily`, `nlGatherings`, Find `nlFind`, flat compass `nlCompass`, and `nlPage`, which puts a titled panel on every other page.
@@ -24,5 +24,5 @@ It's off unless a phone turns it on: My view › New look (organizers see the sw
 7. Section icons are the engraved set in `NAV_P`. No emoji in new screens.
 8. Colors come from the ten blocks at the top of `look.src.css`. Never type a color into a screen.
 
-## Turning it on for everyone
-Make `NL()` return true unless `dash-nl` is `'0'`, and do the same in the small script at the top of `index.html`. Bump VERSION in `sw.js`.
+## Retiring the earlier design
+Once nobody uses it: make `NL()` return true, drop the Version buttons from `nlViewCard`, and bump VERSION in `sw.js`.

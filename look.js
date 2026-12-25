@@ -1,10 +1,10 @@
 /* =========================================================
    Bellah Family HQ – the new look (Dec 2026). Read DESIGN.md first.
-   Loaded before app.js; everything here runs only while NL() is true (My view › New look, or ?look=new).
+   Loaded before app.js; everyone has it since Dec 26, 2026. A phone can go back in My view › Design, or with ?look=old; NL() says which one is on.
    Colors and type: look.css. The day's data, saving and the other pages: app.js.
    ========================================================= */
 try { const q = new URLSearchParams(location.search).get('look'); if (/^(new|old)$/.test(q || '')) localStorage.setItem('dash-nl', q === 'new' ? '1' : '0'); } catch (_) {}
-const NL = () => { try { return localStorage.getItem('dash-nl') === '1'; } catch (_) { return false; } };
+const NL = () => { try { return localStorage.getItem('dash-nl') !== '0'; } catch (_) { return true; } };
 const nlRoot = () => {
   document.documentElement.toggleAttribute('data-nl', NL());
   if (NL() && !document.getElementById('nlfonts')){   // the extra weights load only here: they would change the current look
@@ -196,6 +196,9 @@ function nlResults(){
   return `<section class="nl-sec"><h2>${out.length ? nlN(out.length, 'match', 'matches') : 'No matches'}</h2>${out.slice(0, 40).map(x => `<button class="nl-f wide" ${x[3]}>${navIc(x[0])}<span class="nl-t"><b>${x[1]}</b>${x[2] ? `<span class="muted">${x[2]}</span>` : ''}</span></button>`).join('') || '<p class="muted nl-none">Try a name, a dish or a place.</p>'}</section>`;
 }
 
+/** Above sign-in and problem screens: whose app this is (phones have no top bar in the new look). */
+const nlHello = () => nlPanel(`<div class="nl-hello"><span class="logomark"></span><div><h1>${esc((signInfo && signInfo.name) || 'Family HQ')}</h1>${signInfo && signInfo.tagline ? `<div class="nl-sub">${esc(signInfo.tagline)}</div>` : ''}</div></div>`, 'hello');
+
 /* ----- every other page keeps its own layout under a titled panel ----- */
 function nlPage(now){
   if (tab === 'today') return nlToday(now);
@@ -207,11 +210,10 @@ function nlPage(now){
   const act1 = tab === 'chat' && !ro() ? `<button class="iconbtn" data-cnew aria-label="New message">${SVG_EDIT}</button>` : `<button class="iconbtn" data-nlfind aria-label="Find anything">${NL_FIND}</button>`;
   return nlPanel(`<div class="nl-top"><h1>${esc(t)}</h1>${act1}</div>`) + v;
 }
-/** In My view: the switch itself (organizers, or a phone that already has it on) and which Today to open on. */
+/** In My view: go back to the earlier design (and return), and which Today to open on. */
 function nlViewCard(){
-  if (!NL() && !isOrg()) return '';
   const pick = load('dash-nltoday') || '', seg = (attr, xs, cur) => `<span class="seg">${xs.map(([k, l]) => `<button type="button" ${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</span>`;
-  return card('New look', `<div class="row" style="align-items:center;flex-wrap:wrap"><span class="txt">Design<div class="muted sm">Only on this ${deviceKind()}. Nobody else’s app changes.</div></span>${seg('data-nlset', [['0', 'Current'], ['1', 'New']], NL() ? '1' : '0')}</div>`
+  return card('Design', `<div class="row" style="align-items:center;flex-wrap:wrap"><span class="txt">Version<div class="muted sm">Only changes this ${deviceKind()}.</div></span>${seg('data-nlset', [['1', 'New'], ['0', 'Earlier']], NL() ? '1' : '0')}</div>`
     + (NL() ? `<div class="row" style="align-items:center;flex-wrap:wrap"><span class="txt">Today screen<div class="muted sm">Automatic gives an organizer’s household their day, and everyone else the next gathering.</div></span>${seg('data-nltoday', [['', 'Automatic'], ['line', 'My day'], ['table', 'Family']], pick)}</div>` : ''));
 }
 

@@ -19,7 +19,7 @@
 </head>
 <body class="paper">
 <script>/* start in the right look before anything loads: the person's own if signed in, otherwise the sheet's default */
-try{if(localStorage.getItem('dash-nl')==='1')document.documentElement.setAttribute('data-nl','');}catch(e){}
+try{if(localStorage.getItem('dash-nl')!=='0')document.documentElement.setAttribute('data-nl','');}catch(e){}
 try{var k=localStorage.getItem('dash-key'),s=JSON.parse((k&&localStorage.getItem('dash-lookme'))||localStorage.getItem('dash-lookdef')||'null');if(s&&s.body){document.body.className=s.body;document.documentElement.className=s.html;if(s.accent)document.body.style.setProperty('--accent',s.accent);var m=document.querySelector('meta[name=theme-color]');if(m&&s.tc)m.setAttribute('content',s.tc);}}catch(e){}</script>
 <header>
   <div class="top"><span class="brandwrap"><img class="logo" id="logo" alt="" hidden><span class="logo logomark" id="logomark" role="img" aria-label="Bellah family crest" hidden></span><span><span class="brand" id="brand">Dashboard</span><span class="tagline" id="tagline"></span></span></span><span class="topr"><button class="rbtn" id="refresh" data-refresh aria-label="Refresh" title="Refresh" hidden><span>↻</span></button><span class="me" id="me"></span></span></div>
