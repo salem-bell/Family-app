@@ -18,6 +18,9 @@ The **Games** tab has two daily games with one weekly leaderboard:
 
 Each Monday the week's results go to the *Game weeks* tab and show in the Games tab ("Last week's results"), and everyone with notifications on gets one that opens Games. Nothing goes to the chat, and results can't be shared to chat (Copy result still works). The Monday 8 AM trigger is made by Dashboard › 1. Set up, or the first app visit that Monday; Dashboard › Send last week's game results sends it by hand.
 
+## The new look
+`look.js` and `look.css`, off unless a phone turns it on. Read DESIGN.md before changing a screen.
+
 ## Navigation (v3.95)
 Phones: a bottom bar (Today, Messages, Gatherings, Games – or the person's next sections if any of those are off) with the family crown in the middle. The crown opens a compass with up to 12 more of the person's sections, in their My view order; turn the bezel or tap an icon, and All features lists everything. The compass takes its metal, face and pointer from the look. Desktop (1000 px and wider): the sections are a sidebar, like the Peregrine Team app.
 

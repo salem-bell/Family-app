@@ -1,4 +1,6 @@
 window.__booted = true;
+/* The new look lives in look.js and look.css (see DESIGN.md). The Google-served copy doesn't have it, so it's always off there. */
+const NLK = () => typeof NL === 'function' && NL();
 /* =========================================================
    State
    ========================================================= */
@@ -748,7 +750,7 @@ const VIEWS = {
     const looks = [['', 'Dashboard default']].concat(THEMES);
     return `<div class="stack" style="max-width:720px;margin:0 auto">${card('My view · ' + esc(data.me.name), `<div class="muted sm" style="padding:10px 14px 4px">Tick what you want on your Today screen and tab bar, and put it in your order. This only changes your view – nobody else's.</div>${rows}`)}
       ${card('Look', `<div class="row" style="flex-wrap:wrap">${looks.map(([v, n]) => `<button class="btn ${draft.look === v ? 'go' : ''}" data-vlook="${v}">${n}</button>`).join('')}</div><div class="row" style="align-items:center;flex-wrap:wrap"><span class="txt">Light or dark<div class="muted sm">Every theme has both. Auto follows your phone or computer.</div></span><span class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(([k, l]) => `<button data-vmode="${k}" aria-pressed="${(draft.mode || 'light') === k}">${l}</button>`).join('')}</span></div><div class="row"><span class="txt">Larger text</span><button class="chk ${draft.text === 'large' ? 'on' : ''}" data-vtext style="pointer-events:auto;opacity:1" aria-label="Larger text">${draft.text === 'large' ? '✓' : ''}</button></div>`)}
-      ${notifCard()}
+      ${typeof nlViewCard === 'function' ? nlViewCard() : ''}${notifCard()}
       <div class="bar" style="border:none;padding:0;justify-content:flex-end"><button class="btn" data-vcancel>Cancel</button><button class="btn go" data-vsave>Save my view</button></div>
       <p class="muted sm">${ro() ? 'Your link is view-only: you can set up your view, but not change anything else. ' : ''}The organizer decides which features this dashboard has; new ones appear here when they're turned on.</p></div>`;
   },
@@ -804,7 +806,7 @@ function lookCls(want, mode, large){
 function paintLook(c, accent, extra){
   document.body.className = c.body + (extra || ''); document.documentElement.className = c.html;
   let bgc = '';
-  const tc = document.querySelector('meta[name=theme-color]'); if (tc){ bgc = getComputedStyle(document.body).getPropertyValue(c.look === 'sky' ? '--sky' : /^lavender/.test(c.look) ? '--hbg' : '--bg').trim(); if (bgc) tc.setAttribute('content', bgc); }
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc){ bgc = getComputedStyle(document.body).getPropertyValue(document.documentElement.hasAttribute('data-nl') ? '--panel' : c.look === 'sky' ? '--sky' : /^lavender/.test(c.look) ? '--hbg' : '--bg').trim(); if (bgc) tc.setAttribute('content', bgc); }
   const acc = c.brandLook ? '' : /^(dark|papernight)$/.test(c.look) ? lighten(accent || '#50602B', .38) : (accent || '#50602B');
   if (acc) document.body.style.setProperty('--accent', acc); else document.body.style.removeProperty('--accent');
   return JSON.stringify({ html: c.html, body: c.body, tc: bgc, accent: acc });
@@ -851,15 +853,16 @@ function render(){
   $('#me').innerHTML = `<span>${whoChip(data.me.name)}${ro() ? ' <span class="tag">View only</span>' : ''}</span><button data-go="view">My view</button>${data.signin ? '<button data-signout>Sign out</button>' : ''}`;
   const feats = myFeatures(), tabs = [['today', 'Today']].concat(feats.map(f => [tabOf(f), TABNAME[tabOf(f)] || f]).filter(x => x[0]));
   if (tab === 'people' && !(data.admin && isOrg())) tab = 'today';
-  if (tab !== 'view' && tab !== 'people' && !tabs.some(t => t[0] === tab)) tab = 'today';
+  if (tab !== 'view' && tab !== 'people' && !(tab === 'find' && NLK()) && !tabs.some(t => t[0] === tab)) tab = 'today';
   const { c, late } = counts();
   const todayN = feats.reduce((n, f) => n + ({ 'Calendar': c.calendar, 'Bills & renewals': c.bills, 'Follow-ups': c.followups, 'Routines & chores': c.routines, 'Messages': c.chat }[f] || 0), 0);
   const badge = k => { const cnt = k === 'today' ? todayN : c[k]; return cnt ? `<span class="n ${late[k] ? 'warn' : ''}">${cnt}</span>` : ''; };
-  $('#nav').innerHTML = tabs.map(([k, n]) => `<button data-tab="${k}" aria-selected="${k === tab}">${navIc(k)}<span>${esc(n)}</span>${badge(k)}</button>`).join('') + '<hr><button data-go="view" aria-selected="' + (tab === 'view') + '">' + navIc('view') + '<span>My view</span></button>' + (data.admin && isOrg() ? '<button data-go="people" aria-selected="' + (tab === 'people') + '">' + navIc('people') + '<span>People & codes</span></button>' : '') + (data.signin ? '<button class="navout" data-signout>' + navIc('signout') + '<span>Sign out</span></button>' : '');
+  $('#nav').innerHTML = (NLK() ? tabs.concat([['find', 'Find']]) : tabs).map(([k, n]) => `<button data-tab="${k}" aria-selected="${k === tab}">${navIc(k)}<span>${esc(n)}</span>${badge(k)}</button>`).join('') + '<hr><button data-go="view" aria-selected="' + (tab === 'view') + '">' + navIc('view') + '<span>My view</span></button>' + (data.admin && isOrg() ? '<button data-go="people" aria-selected="' + (tab === 'people') + '">' + navIc('people') + '<span>People & codes</span></button>' : '') + (data.signin ? '<button class="navout" data-signout>' + navIc('signout') + '<span>Sign out</span></button>' : '');
   $('#nav').hidden = !menuOpen; $('#menubtn').hidden = false; $('#menubtn').setAttribute('aria-expanded', menuOpen);
   document.body.classList.toggle('menuopen', menuOpen);
-  renderBar(tabs, k => { const cnt = k === 'today' ? todayN : c[k]; return cnt ? { n: cnt, late: !!late[k] } : null; });
-  const curName = tab === 'view' ? 'My view' : tab === 'people' ? 'People & codes' : ((tabs.find(t => t[0] === tab) || [])[1] || 'Today');
+  if (NLK()) document.body.classList.toggle('compassopen', CP.open);   // applyLook resets the body's classes
+  renderBar(tabs, k => { const cnt = k === 'today' ? (NLK() ? 0 : todayN) : c[k]; return cnt ? { n: cnt, late: !!late[k] } : null; });
+  const curName = tab === 'view' ? 'My view' : tab === 'people' ? 'People & codes' : tab === 'find' ? 'Find' : ((tabs.find(t => t[0] === tab) || [])[1] || 'Today');
   $('#curtab').innerHTML = esc(curName) + (tab === 'today' && todayN ? ` <span class="n">${todayN}</span>` : '');
   if (tab !== 'chat' && chat.open) stopChat();
   const ta = $('.composer textarea'), taFocus = ta && document.activeElement === ta, taSel = ta ? [ta.selectionStart, ta.selectionEnd] : null; if (ta) chat.compose = ta.value;
@@ -867,7 +870,7 @@ function render(){
   document.body.classList.toggle('inchat', tab === 'chat' && !!chat.open);
   document.documentElement.style.setProperty('--hh', ($('header') ? $('header').offsetHeight : 0) + 'px');
   const formSnap = snapForms();
-  $('#main').innerHTML = tab === 'today' ? viewToday(now) : VIEWS[tab] ? VIEWS[tab](now) : viewToday(now);
+  $('#main').innerHTML = NLK() ? nlPage(now) : tab === 'today' ? viewToday(now) : VIEWS[tab] ? VIEWS[tab](now) : viewToday(now);
   restoreForms(formSnap);
   if (tab === 'games' && gamePick === 'map') mapMount();
   if (tab === 'games' || (tab === 'today' && data.game)) wordsNeed();
@@ -1546,7 +1549,7 @@ function cpGeo(){
 }
 function compassOpen(){
   if (!data) return;
-  if (!NAV.dial.length){ menuOpen = true; render(); return; }        // nothing beyond the bar: straight to the full list
+  if (!NAV.dial.length){ if (NLK()){ goTab('find'); return; } menuOpen = true; render(); return; }        // nothing beyond the bar: straight to the full list
   menuOpen = false; CP.open = true; const i = NAV.dial.indexOf(tab); CP.rot = i >= 0 ? -i * cpStep() : 0; CP.last = cpSel();
   let el = $('#compass'); if (!el){ el = document.createElement('div'); el.id = 'compass'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'More sections'); document.body.appendChild(el); cpWire(el); }
   document.body.classList.add('compassopen'); cpDraw(); render();
@@ -1558,7 +1561,8 @@ function compassClose(){
 }
 function cpDraw(){
   const el = $('#compass'); if (!el || !CP.open) return;
-  const g = cpGeo(), { x, y, r, F, B } = g, sz = 2 * B + 16, n = NAV.dial.length, step = cpStep();
+  const g = cpGeo(); if (NLK()){ nlCompass(el, g); return; }
+  const { x, y, r, F, B } = g, sz = 2 * B + 16, n = NAV.dial.length, step = cpStep();
   let marks = '', knurl = '';
   for (let i = 0; i < 72; i++){ const mid = i % 3 === 0; marks += `<line x1="0" y1="${-F + 1}" x2="0" y2="${-F + (mid ? 8 : 4)}" style="stroke:var(--ink)" stroke-width="${mid ? 1.1 : .7}" opacity=".7" transform="rotate(${i * 5})"/>`; }
   for (let i = 0; i < n; i++) marks += `<ellipse cx="0" cy="${-F + 11}" rx="2.6" ry="6" style="fill:var(--ink)" transform="rotate(${i * step})"/>`;
@@ -1622,7 +1626,7 @@ function cpWire(el){
   el.addEventListener('click', e => {
     if (e.target.closest('#cphub, #cpall')) e.stopPropagation();       // the page's own click handler would close the menu again
     if (e.target.closest('#cphub')){ const s = cpSel(); if (s >= 0) goTab(NAV.dial[s]); return; }
-    if (e.target.closest('#cpall')){ compassClose(); menuOpen = true; render(); const f = $('#nav [aria-selected=true]') || $('#nav button'); if (f) f.focus(); }
+    if (e.target.closest('#cpall')){ if (NLK()){ goTab('find'); return; } compassClose(); menuOpen = true; render(); const f = $('#nav [aria-selected=true]') || $('#nav button'); if (f) f.focus(); }
   });
 }
 document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#crown')){ ev.stopPropagation(); if (CP.open){ compassClose(); render(); } else compassOpen(); } }, true);
